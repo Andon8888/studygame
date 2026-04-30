@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Games</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #a8edea, #fed6e3);
+}
+
+.container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 40px;
+}
+
+.card {
+    width: 80%;
+    max-width: 300px;
+    padding: 25px;
+    margin: 15px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 22px;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.word {
+    background: #ff7675;
+}
+
+.math {
+    background: #74b9ff;
+}
+
+.icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎮 Learning Games</h1>
+
+    <div class="card word" onclick="goWord()">
+        <div class="icon">🍎</div>
+        Word Game
+    </div>
+
+    <div class="card math" onclick="goMath()">
+        <div class="icon">✖️</div>
+        Maths Game
+    </div>
+
+</div>
+
+<script>
+function goWord() {
+    window.location.href = "word.html";
+}
+
+function goMath() {
+    window.location.href = "math.html";
+}
+</script>
+
+</body>
+</html>

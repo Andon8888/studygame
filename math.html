@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplication App</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(#ffd3b6, #ffaaa5);
+}
+
+.app {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    margin: auto;
+    padding: 20px;
+    background: white;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.question {
+    font-size: 40px;
+    margin: 30px 0;
+}
+
+input {
+    font-size: 26px;
+    padding: 10px;
+    width: 120px;
+    text-align: center;
+}
+
+button {
+    margin: 10px;
+    padding: 12px 18px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+}
+
+.submit { background: #2ecc71; color: white; }
+.next { background: #9b59b6; color: white; }
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h2>✖️ 乘數遊戲</h2>
+
+<div id="game">
+    <div class="question" id="question"></div>
+
+    <input id="answer"><br>
+
+    <button class="submit" onclick="checkAnswer()">Submit</button>
+    <button class="next hidden" id="nextBtn" onclick="nextQ()">Next</button>
+
+    <div id="result"></div>
+
+    <div>
+        ❤️ <span id="lives">5</span> |
+        ⭐ <span id="score">0</span><br>
+        📊 <span id="progress">0</span> / 81
+    </div>
+</div>
+
+</div>
+
+<script>
+let questions = [];
+let review = [];
+let current = 0;
+let lives = 5;
+let score = 0;
+
+// generate all 9x9
+for (let i = 1; i <= 9; i++) {
+    for (let j = 1; j <= 9; j++) {
+        questions.push({a:i, b:j});
+    }
+}
+
+questions.sort(() => Math.random() - 0.5);
+
+function loadQ() {
+    let q = questions[current];
+    document.getElementById("question").innerText = `${q.a} × ${q.b}`;
+    document.getElementById("answer").value = "";
+    document.getElementById("result").innerText = "";
+    document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function checkAnswer() {
+    let q = questions[current];
+    let correct = q.a * q.b;
+    let input = document.getElementById("answer").value;
+
+    if (Number(input) === correct) {
+        score++;
+        document.getElementById("result").innerText = "🎉 Correct!";
+    } else {
+        lives--;
+        document.getElementById("result").innerText = `❌ ${q.a} × ${q.b} = ${correct}`;
+
+        if (!review.includes(q)) review.push(q);
+
+        if (lives === 0) {
+            alert("Game Over!");
+            location.reload();
+        }
+    }
+
+    update();
+    document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQ() {
+    current++;
+
+    if (current >= questions.length) {
+        if (review.length > 0) {
+            questions = [...review];
+            review = [];
+            current = 0;
+            alert("🔁 再做錯題！");
+        } else {
+            alert("🎉 完成所有題目！");
+            location.reload();
+        }
+    }
+
+    loadQ();
+}
+
+function update() {
+    document.getElementById("score").innerText = score;
+    document.getElementById("lives").innerText = lives;
+    document.getElementById("progress").innerText = current;
+}
+
+document.getElementById("answer").addEventListener("keypress", e => {
+    if (e.key === "Enter") checkAnswer();
+});
+
+loadQ();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Spelling App</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #89f7fe, #66a6ff);
+}
+
+.app {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    margin: auto;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.hint {
+    font-size: 30px;
+    letter-spacing: 6px;
+    margin: 20px 0;
+}
+
+input {
+    font-size: 22px;
+    padding: 12px;
+    width: 85%;
+    border-radius: 12px;
+    text-align: center;
+    border: 2px solid #ddd;
+}
+
+button {
+    margin: 10px;
+    padding: 14px 20px;
+    font-size: 18px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+}
+
+.hear { background: #3498db; color: white; }
+.submit { background: #2ecc71; color: white; }
+.next { background: #9b59b6; color: white; }
+.restart { background: #e67e22; color: white; }
+
+.result {
+    font-size: 20px;
+    height: 40px;
+    margin-top: 10px;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h2>🍎 Spelling App</h2>
+
+<div id="game">
+
+    <div class="hint" id="hint"></div>
+
+    <button class="hear" onclick="speakWord()">🔊 Hear</button><br>
+
+    <input id="answer" placeholder="Type word" autocomplete="off"><br>
+
+    <button class="submit" onclick="checkAnswer()">Submit</button>
+    <button class="next hidden" id="nextBtn" onclick="nextWord()">Next</button>
+
+    <div class="result" id="result"></div>
+
+    <div>
+        ❤️ <span id="lives">5</span> |
+        ⭐ <span id="score">0</span><br>
+        📊 <span id="progress">0</span> / <span id="total"></span>
+    </div>
+
+</div>
+
+<div id="endScreen" class="hidden">
+    <h2 id="endTitle"></h2>
+    <p id="finalScore"></p>
+    <button class="restart" onclick="startGame()">Play Again</button>
+</div>
+
+</div>
+
+<script>
+const allWords = [
+"vegetables","beans","carrot","tomato",
+"fruit","grapes","mango","pear",
+"milk","sausage","juice","bread","cheese","chicken","chips",
+"breakfast","lunch","dinner",
+"juicy","spicy","sweet","sour","salty","bitter"
+];
+
+let words = [];
+let reviewWords = [];
+let currentIndex = 0;
+let currentWord = "";
+let lives = 5;
+let score = 0;
+
+function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+}
+
+// ❌ no first letter hint
+function makeHint(word) {
+    return "_ ".repeat(word.length);
+}
+
+let audio = new Audio();
+
+function speakWord() {
+    audio.src = "audio/" + currentWord + ".mp3";
+    audio.play();
+
+    setTimeout(() => {
+        document.getElementById("answer").focus();
+    }, 200);
+}
+
+function startGame() {
+    words = shuffle(allWords);
+    reviewWords = [];
+    currentIndex = 0;
+    lives = 5;
+    score = 0;
+
+    document.getElementById("total").innerText = allWords.length;
+    document.getElementById("endScreen").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+
+    loadWord();
+    updateStats();
+}
+
+function loadWord() {
+    currentWord = words[currentIndex];
+
+    document.getElementById("hint").innerText = makeHint(currentWord);
+    document.getElementById("answer").value = "";
+    document.getElementById("result").innerText = "";
+
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    setTimeout(() => {
+        document.getElementById("answer").focus();
+    }, 300);
+}
+
+function checkAnswer() {
+    let input = document.getElementById("answer").value.toLowerCase();
+    let result = document.getElementById("result");
+
+    if (input === currentWord) {
+        score++;
+        result.innerText = "🎉 Correct!";
+    } else {
+        lives--;
+        result.innerText = "❌ Answer: " + currentWord;
+
+        if (!reviewWords.includes(currentWord)) {
+            reviewWords.push(currentWord);
+        }
+
+        if (lives === 0) {
+            endGame(false);
+            return;
+        }
+    }
+
+    updateStats();
+
+    // ⛔ STOP here, show NEXT button
+    document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextWord() {
+    currentIndex++;
+
+    if (currentIndex >= words.length) {
+        if (reviewWords.length > 0) {
+            words = shuffle([...reviewWords]);
+            reviewWords = [];
+            currentIndex = 0;
+
+            alert("🔁 Review time!");
+        } else {
+            endGame(true);
+            return;
+        }
+    }
+
+    loadWord();
+}
+
+function updateStats() {
+    document.getElementById("score").innerText = score;
+    document.getElementById("lives").innerText = lives;
+    document.getElementById("progress").innerText = currentIndex;
+}
+
+function endGame(win) {
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("endScreen").classList.remove("hidden");
+
+    document.getElementById("endTitle").innerText = win ? "🏆 Great Job!" : "💡 Try Again!";
+    document.getElementById("finalScore").innerText =
+        "Score: " + score + " / " + allWords.length;
+}
+
+// ENTER submit
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("answer").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            checkAnswer();
+        }
+    });
+
+    startGame();
+});
+</script>
+
+</body>
+</html>
